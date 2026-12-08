@@ -7,9 +7,10 @@ static void printTestName(const char *name) {
   std::cout << std::endl << "=== " << name << " ===" << std::endl;
 }
 
-// Shows which literal is converted, so each block of 4 lines has a label
+// Shows which literal is converted, so each block of 4 lines has a label and
+// an empty line above it
 static void showConversion(const std::string &literal) {
-  std::cout << "convert(\"" << literal << "\")" << std::endl;
+  std::cout << std::endl << "convert(\"" << literal << "\")" << std::endl;
   ScalarConverter::convert(literal);
 }
 
