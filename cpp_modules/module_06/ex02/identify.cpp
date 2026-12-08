@@ -7,36 +7,45 @@
 #include <exception>
 #include <iostream>
 
+static const char *const UNKNOWN_TYPE = "Unknown type";
+
 // A failed dynamic_cast to a pointer returns NULL
-void identify(Base *p) {
+static const char *typeName(Base *p) {
   if (dynamic_cast<A *>(p) != NULL)
-    std::cout << "A" << std::endl;
-  else if (dynamic_cast<B *>(p) != NULL)
-    std::cout << "B" << std::endl;
-  else if (dynamic_cast<C *>(p) != NULL)
-    std::cout << "C" << std::endl;
-  else
-    std::cout << "Unknown type" << std::endl;
+    return "A";
+  if (dynamic_cast<B *>(p) != NULL)
+    return "B";
+  if (dynamic_cast<C *>(p) != NULL)
+    return "C";
+  return UNKNOWN_TYPE;
 }
 
-static void printType(const A &) { std::cout << "A" << std::endl; }
-
-static void printType(const B &) { std::cout << "B" << std::endl; }
-
-static void printType(const C &) { std::cout << "C" << std::endl; }
+// Once dynamic_cast has found the real type, overloading picks its name
+static const char *nameOf(const A &) { return "A"; }
+static const char *nameOf(const B &) { return "B"; }
+static const char *nameOf(const C &) { return "C"; }
 
 // A reference can't be NULL, so a failed dynamic_cast to a reference throws
 // std::bad_cast instead, which is a std::exception
-template <typename T> static bool printIfType(Base &p) {
+template <typename T> static const char *nameIfType(Base &p) {
   try {
-    printType(dynamic_cast<T &>(p));
-    return true;
+    return nameOf(dynamic_cast<T &>(p));
   } catch (std::exception &) {
-    return false;
+    return NULL;
   }
 }
 
-void identify(Base &p) {
-  if (!printIfType<A>(p) && !printIfType<B>(p) && !printIfType<C>(p))
-    std::cout << "Unknown type" << std::endl;
+static const char *typeName(Base &p) {
+  const char *name = nameIfType<A>(p);
+  if (name == NULL)
+    name = nameIfType<B>(p);
+  if (name == NULL)
+    name = nameIfType<C>(p);
+  if (name == NULL)
+    name = UNKNOWN_TYPE;
+  return name;
 }
+
+void identify(Base *p) { std::cout << typeName(p) << std::endl; }
+
+void identify(Base &p) { std::cout << typeName(p) << std::endl; }
