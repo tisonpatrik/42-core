@@ -1,4 +1,5 @@
 NAME        := convert
+TEST_NAME   := convert_tests
 BIN_DIR     := bin
 
 CXX         := c++
@@ -10,18 +11,30 @@ RM_RF       := rm -rf
 MKDIR_P     := mkdir -p
 
 
-SRCS        := main.cpp \
-               ScalarConverter.cpp
+# Shared by the program and the tests, each adds its own main
+SRCS        := ScalarConverter.cpp \
+               detect.cpp \
+               numeric.cpp \
+               print.cpp
 
 OBJS        := $(SRCS:%.cpp=$(BIN_DIR)/%.o)
-DEPS        := $(OBJS:.o=.d)
+MAIN_OBJ    := $(BIN_DIR)/main.o
+TEST_OBJ    := $(BIN_DIR)/tests.o
+DEPS        := $(OBJS:.o=.d) $(MAIN_OBJ:.o=.d) $(TEST_OBJ:.o=.d)
 
 
 all: $(NAME)
 
-$(NAME): $(OBJS)
-	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $(OBJS) $(LDLIBS) -o $@
+$(NAME): $(MAIN_OBJ) $(OBJS)
+	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 	@echo "Successfully built: $(NAME)"
+
+$(TEST_NAME): $(TEST_OBJ) $(OBJS)
+	@$(CXX) $(CXXFLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
+	@echo "Successfully built: $(TEST_NAME)"
+
+test: $(TEST_NAME)
+	@./$(TEST_NAME)
 
 
 $(BIN_DIR)/%.o: %.cpp Makefile
@@ -33,11 +46,11 @@ clean:
 	@$(RM_RF) $(BIN_DIR)
 
 fclean: clean
-	@$(RM) $(NAME)
+	@$(RM) $(NAME) $(TEST_NAME)
 
 re: fclean
 	@$(MAKE) --no-print-directory all
 
 -include $(DEPS)
 
-.PHONY: all clean fclean re
+.PHONY: all clean fclean re test

@@ -11,7 +11,9 @@ MKDIR_P     := mkdir -p
 
 
 SRCS        := main.cpp \
-               Base.cpp
+               Base.cpp \
+               generate.cpp \
+               identify.cpp
 
 OBJS        := $(SRCS:%.cpp=$(BIN_DIR)/%.o)
 DEPS        := $(OBJS:.o=.d)
