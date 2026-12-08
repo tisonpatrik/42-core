@@ -23,8 +23,7 @@ static char extractChar(const std::string &literal) {
   return literal[0];
 }
 
-// Detect the type, convert the string to that type, then pass it on as a
-// double, which every char, int and float fits in
+
 void ScalarConverter::convert(const std::string &literal) {
   switch (detectType(literal)) {
   case CHAR: {
