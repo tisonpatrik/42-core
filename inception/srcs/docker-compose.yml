@@ -16,6 +16,11 @@ services:
       - mariadb_data:/var/lib/mysql
     networks:
       - inception
+    healthcheck:
+      test: mariadb -u"$$MYSQL_USER" -p"$$(cat /run/secrets/db_password)" -e "SELECT 1" "$$MYSQL_DATABASE"
+      interval: 10s
+      start_period: 2m
+      start_interval: 2s
 
   wordpress:
     build: requirements/wordpress
@@ -23,7 +28,8 @@ services:
     container_name: wordpress
     restart: unless-stopped
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
     environment:
       DOMAIN_NAME: ${DOMAIN_NAME}
       MYSQL_HOST: mariadb
@@ -41,22 +47,33 @@ services:
       - wordpress_data:/var/www/html
     networks:
       - inception
+    # php-fpm starts listening only after WordPress is installed.
+    healthcheck:
+      test: nc -z 127.0.0.1 9000
+      interval: 10s
+      start_period: 5m
+      start_interval: 2s
 
   nginx:
-    build: requirements/nginx
+    build:
+      context: requirements/nginx
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
     image: nginx:inception
     container_name: nginx
     restart: unless-stopped
     depends_on:
-      - wordpress
-    environment:
-      DOMAIN_NAME: ${DOMAIN_NAME}
+      wordpress:
+        condition: service_healthy
     ports:
       - "443:443"
     volumes:
-      - wordpress_data:/var/www/html
+      - wordpress_data:/var/www/html:ro
     networks:
-      - inception
+      inception:
+        # WordPress calls its own URL (wp-cron); inside the network that is nginx.
+        aliases:
+          - ${DOMAIN_NAME}
 
 networks:
   inception:

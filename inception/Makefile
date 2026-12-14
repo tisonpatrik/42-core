@@ -3,6 +3,10 @@ ENV_FILE  := srcs/.env
 SECRETS   := secrets/db_password.txt secrets/db_root_password.txt secrets/credentials.txt
 GEN_PASS  := tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24
 
+# Without build metadata an unchanged image keeps its ID, so running `make` again
+# does not detach running containers from their image name.
+export BUILDX_NO_DEFAULT_ATTESTATIONS := 1
+
 # Provides LOGIN, DATA_PATH, ... ; make creates the file first if it is missing.
 include $(ENV_FILE)
 
@@ -48,7 +52,7 @@ clean:
 # Data files are owned by container users, so delete them from inside a container.
 fclean:
 	$(COMPOSE) down --rmi all --volumes
-	docker run --rm -v $(DATA_PATH):/data alpine:3.23 sh -c 'rm -rf /data/*'
+	docker run --rm -v $(DATA_PATH):/data alpine:3.24 sh -c 'rm -rf /data/*'
 
 re: fclean all
 
