@@ -1,6 +1,7 @@
 COMPOSE   := docker compose -f srcs/docker-compose.yml
 ENV_FILE  := srcs/.env
-SECRETS   := secrets/db_password.txt secrets/db_root_password.txt secrets/credentials.txt
+SECRETS   := secrets/db_password.txt secrets/db_root_password.txt secrets/credentials.txt \
+             secrets/ftp_password.txt
 GEN_PASS  := tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24
 
 # Without build metadata an unchanged image keeps its ID, so running `make` again

@@ -75,6 +75,44 @@ services:
         aliases:
           - ${DOMAIN_NAME}
 
+  # --- Bonus ---
+
+  redis:
+    build: requirements/bonus/redis
+    image: redis:inception
+    container_name: redis
+    restart: unless-stopped
+    networks:
+      - inception
+
+  ftp:
+    build: requirements/bonus/ftp
+    image: ftp:inception
+    container_name: ftp
+    restart: unless-stopped
+    # vsftpd ignores the stop signal as PID 1; init is PID 1 and passes it on.
+    init: true
+    environment:
+      FTP_USER: ${FTP_USER}
+    secrets:
+      - ftp_password
+    # FTP is not encrypted, so it is offered only to this machine.
+    ports:
+      - "127.0.0.1:21:21"
+      - "127.0.0.1:21100-21110:21100-21110"
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - inception
+
+  ui:
+    build: requirements/bonus/ui
+    image: ui:inception
+    container_name: ui
+    restart: unless-stopped
+    networks:
+      - inception
+
 networks:
   inception:
     name: inception
@@ -103,3 +141,5 @@ secrets:
     file: ../secrets/db_root_password.txt
   credentials:
     file: ../secrets/credentials.txt
+  ftp_password:
+    file: ../secrets/ftp_password.txt

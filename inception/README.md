@@ -24,6 +24,14 @@ is used.
 | `wordpress` | WordPress executed by php-fpm. Installs the site on first start. |
 | `mariadb` | Database of the site. Reachable only from the Docker network. |
 
+Bonus services, which the site does not depend on:
+
+| Service | Role |
+|---|---|
+| `redis` | Keeps WordPress' object cache in memory, so pages need fewer database queries. |
+| `ftp` | FTP access (vsftpd) to the files of the site, from this machine only. |
+| `ui` | Static website without PHP: the slides of a talk, at <https://ptison.42.fr/talk/>. |
+
 ## Instructions
 
 Requirements: Docker with the Compose and Buildx plugins, `make`, an Internet connection
@@ -52,6 +60,7 @@ working on the project.
 | `srcs/docker-compose.yml` | Services, network, volumes and secrets. |
 | `srcs/.env.example` | Template for `srcs/.env` (no passwords). |
 | `srcs/requirements/<service>/` | `Dockerfile`, `conf/` (configuration), `tools/` (scripts) of one service. |
+| `srcs/requirements/bonus/<service>/` | The same for the bonus services. |
 | `secrets/` | Generated passwords. Ignored by git. |
 | `vm/` | Creates the virtual machine (Debian cloud image + cloud-init). |
 
@@ -68,6 +77,9 @@ working on the project.
   handles the first start, a restart and a crash.
 - **No password in an image or in the WordPress files.** `wp-config.php` reads the
   database password from the Docker secret at run time.
+
+- **A bonus service never takes the site down.** Without `redis` WordPress works without
+  the cache, and NGINX looks up `ui` only when somebody asks for it.
 
 ### Virtual Machines vs Docker
 
@@ -91,7 +103,8 @@ configuration in `srcs/.env` and every password in a secret.
 With the host network a container shares the host's interfaces: every port it opens is open
 on the host and two services cannot use the same port. A Docker bridge network is private.
 Containers find each other by service name through Docker's DNS, and only published ports
-are reachable from outside. Here that is port 443 of `nginx` and nothing else.
+are reachable from outside. Here that is port 443 of `nginx`. The bonus `ftp` service adds
+its own ports, published on `127.0.0.1` only.
 
 ### Docker Volumes vs Bind Mounts
 
@@ -108,6 +121,8 @@ option selects that directory.
 - [MariaDB server system variables](https://mariadb.com/docs/server/server-management/variables-and-modes/server-system-variables)
 - [PHP-FPM configuration](https://www.php.net/manual/en/install.fpm.configuration.php)
 - [WordPress: editing wp-config.php](https://developer.wordpress.org/advanced-administration/wordpress/wp-config/)
+- [Redis: key eviction](https://redis.io/docs/latest/develop/reference/eviction/), [Redis Object Cache plugin](https://wordpress.org/plugins/redis-cache/)
+- [vsftpd.conf manual](https://security.appspot.com/vsftpd/vsftpd_conf.html)
 - [cloud-init documentation](https://docs.cloud-init.io/)
 - [Alpine Linux releases](https://alpinelinux.org/releases/)
 

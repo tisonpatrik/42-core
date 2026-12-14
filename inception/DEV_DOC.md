@@ -40,8 +40,10 @@ Install Docker with the Compose and Buildx plugins and `make`, and add
 | `srcs/.env` | Copy of `srcs/.env.example`. Set `LOGIN` here; the domain and the data path follow from it. |
 | `secrets/db_password.txt`, `secrets/db_root_password.txt` | Random database passwords. |
 | `secrets/credentials.txt` | `WP_ADMIN_PASSWORD=` and `WP_USER_PASSWORD=`. |
+| `secrets/ftp_password.txt` | Random FTP password. |
 
-None of them is in git. To use your own passwords, write the files before the first `make`.
+None of them is in git. An existing `srcs/.env` is never updated: after pulling a version
+that adds a variable, copy the new line from `srcs/.env.example`. To use your own passwords, write the files before the first `make`.
 Use letters and digits only: the values are inserted into SQL.
 
 ## Build and launch
@@ -66,10 +68,22 @@ other Compose command.
    database and its user if they are missing.
 2. **wordpress** starts when `mariadb` is healthy. If the volume is empty it copies
    WordPress into it. `install.php` then installs the site and creates the second user,
-   unless that has already been done.
+   unless that has already been done. `enable-redis.php` activates the cache plugin; if it
+   fails, the site starts anyway.
 3. **nginx** starts when php-fpm listens on port 9000.
 
-Each entrypoint ends with `exec`, so the daemon is PID 1.
+Each entrypoint ends with `exec`, so the daemon is PID 1. The exception is `ftp`: vsftpd
+ignores the stop signal as PID 1, so Docker's small init process runs above it
+(`init: true`).
+
+### Bonus services
+
+- **redis** stores nothing on disk and is limited to 128 MB. `wp-config.php` checks on
+  every request that it answers, and turns the cache off when it does not.
+- **ftp** mounts the same volume as WordPress. Its user has uid 82, like `www-data` in the
+  `wordpress` container, so both can work with the same files.
+- **ui** serves `srcs/requirements/bonus/ui/site/` with darkhttpd. NGINX forwards `/talk/`
+  to it.
 
 ## Manage containers and volumes
 
@@ -83,9 +97,16 @@ docker volume inspect wordpress_data
 docker network inspect inception
 ```
 
-After changing a Dockerfile or a file in `conf/` or `tools/`, run `make` again. One
-exception: `wp-config.php` is copied to the volume only on the first start, so a change to
-it needs `make re`.
+After changing a Dockerfile or a file in `conf/`, `tools/` or `site/`, run `make` again.
+
+The cache in use:
+
+```sh
+docker exec redis redis-cli info stats | grep keyspace   # hits and misses
+docker exec redis redis-cli flushall                     # empty it
+```
+
+Empty the cache after editing the database directly, otherwise WordPress may show old data.
 
 Check the TLS versions:
 

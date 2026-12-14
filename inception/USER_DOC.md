@@ -10,6 +10,9 @@ contains the `Makefile`.
 | `nginx` | Serves the site at <https://ptison.42.fr>. There is no plain `http://` version. |
 | `wordpress` | The site itself and its administration panel. |
 | `mariadb` | Stores posts, pages, comments and users. Not reachable from outside. |
+| `redis` | Makes the site faster by remembering data from the database. |
+| `ftp` | Gives access to the files of the site over FTP. |
+| `ui` | Serves the slides at <https://ptison.42.fr/talk/>. |
 
 ## Start and stop
 
@@ -27,6 +30,7 @@ back too, unless you stopped them with `make down`; `make` is always safe to run
 
 - Site: <https://ptison.42.fr>
 - Administration panel: <https://ptison.42.fr/wp-admin>
+- Slides: <https://ptison.42.fr/talk/> (move with the arrow keys)
 
 The browser warns about the certificate because it is self-signed. Choose *Advanced* and
 continue.
@@ -36,6 +40,24 @@ If the address is not found, `/etc/hosts` is missing this line:
 ```
 127.0.0.1 ptison.42.fr
 ```
+
+## Access the files over FTP
+
+Connect to `127.0.0.1`, port 21, as `ftpuser`, from the machine where the stack runs (other
+machines cannot connect, because FTP does not encrypt passwords). You see only the
+directory of the site. For example, to upload a picture:
+
+```sh
+curl --user "ftpuser:$(cat secrets/ftp_password.txt)" \
+     -T picture.jpg ftp://127.0.0.1/wp-content/uploads/
+```
+
+It is then at `https://ptison.42.fr/wp-content/uploads/picture.jpg`.
+
+## Check the cache
+
+In the administration panel open *Settings → Redis*. The status must be *Connected*. If
+`redis` is stopped, the site keeps working, only without the cache.
 
 ## Credentials
 
@@ -47,13 +69,14 @@ Passwords are generated on the first `make` and stored only on this machine, in 
 | WordPress editor | `writer` | `WP_USER_PASSWORD` in `secrets/credentials.txt` |
 | Database user | `wpuser` | `secrets/db_password.txt` |
 | Database root | `root` | `secrets/db_root_password.txt` |
+| FTP | `ftpuser` | `secrets/ftp_password.txt` |
 
 User names are set in `srcs/.env`.
 
 **Change a WordPress password** in the administration panel under *Users*. The files in
 `secrets/` are used only when the site is installed, so they keep the original password.
 
-**Change a database password** by editing its file in `secrets/` (letters and digits only)
+**Change a database or FTP password** by editing its file in `secrets/` (letters and digits only)
 and then running `make down` and `make`. Restarting only one container is not enough: the
 others would keep using the old password.
 
@@ -69,7 +92,7 @@ Never commit the content of `secrets/` or `srcs/.env` to git. Both are in `.giti
 make ps
 ```
 
-All three services must be `Up`, and `mariadb` and `wordpress` also `(healthy)`. Then open
+All six services must be `Up`, and `mariadb` and `wordpress` also `(healthy)`. Then open
 the site in the browser.
 
 If something is wrong, `make logs` shows the messages of all services (leave with Ctrl+C).

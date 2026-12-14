@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Components: one file per component in css/components/, mirroring js/components/.
+   Naming: .block, .block__part, .block--variant. Colour comes from tone
+   classes (.tone-*) that set --tone, so every component colours the same way.
+   ========================================================================== */
+
+@import "components/motion.css";
+@import "components/card.css";
+@import "components/pill.css";
+@import "components/code.css";
+@import "components/legend.css";
+@import "components/bars.css";
+@import "components/manifesto.css";
+@import "components/cmd.css";
+@import "components/rules.css";
+@import "components/memmap.css";
+@import "components/timeline.css";
+@import "components/cost.css";
+@import "components/quote.css";
+@import "components/tally.css";
+@import "components/sites.css";
+@import "components/tree.css";
+@import "components/rule.css";
+@import "components/facts.css";
+@import "components/abar.css";
+@import "components/flow.css";
+@import "components/snippet.css";
+@import "components/arcade.css";
+@import "components/rw.css";
+@import "components/scale.css";
+@import "components/lines.css";
+@import "components/hier.css";
+@import "components/lanes.css";
+@import "components/beyond.css";
+@import "utilities.css"; /* last: must beat component rules */
+
+.tone-c    { --tone: var(--c); }
+.tone-py   { --tone: var(--py); }
+.tone-hot  { --tone: var(--hot); }
+.tone-ok   { --tone: var(--ok); }
+.tone-cold { --tone: var(--cold); }
+.tone-fg   { --tone: var(--fg); }

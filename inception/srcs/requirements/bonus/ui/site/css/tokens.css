@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Design tokens
+   Everything visual is derived from these. Dark theme only.
+   ========================================================================== */
+
+:root {
+	/* surface */
+	--bg: #0e1014;
+	--panel: #171a21;
+	--line: #2a2f3a;
+	--fg: #ebe9e4;
+	--muted: #9aa0ab;
+
+	/* meaning */
+	--hot: #ff5d73;      /* slow / bad / the point */
+	--ok: #4ade80;       /* saved / good */
+	--cold: #3a404c;     /* neutral data */
+	--c: #5ab0ff;        /* C track, "fast" bars */
+	--py: #ffd43b;       /* Python track */
+
+	/* syntax */
+	--k-kw: #c792ea;
+	--k-ty: #82aaff;
+	--k-str: #c3e88d;
+	--k-com: #6b7385;
+	--k-num: #f78c6c;
+
+	/* type */
+	--sans: "Inter", system-ui, sans-serif;
+	--mono: "JetBrains Mono", ui-monospace, monospace;
+	--fs-display: 104px;
+	--fs-h2: 56px;
+	--fs-lead: 46px;
+	--fs-body: 30px;
+	--fs-small: 22px;
+	--fs-label: 20px;
+
+	/* space & shape */
+	--slide-w: 1600px;
+	--slide-h: 900px;
+	--slide-pad: 72px 96px;
+	--gap: 28px;
+	--head-h: 112px;   /* kicker + title; grows if a lede is present */
+	--foot-h: 36px;    /* one line of sources */
+	--gap-lg: 48px;
+	--radius: 16px;
+	--radius-sm: 8px;
+
+	/* motion */
+	--ease-out: cubic-bezier(.2, .8, .2, 1);
+	--grow-time: .9s;
+	--draw-time: 1.4s;
+}
+

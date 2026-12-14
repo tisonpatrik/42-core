@@ -18,6 +18,19 @@ $table_prefix = 'wp_';
 
 define('WP_DEBUG', false);
 
+// Bonus: object cache in Redis. Without this check the whole site would show an
+// error while the redis container is down; now it only runs without the cache.
+// The full name (container.network) matters: when the container is stopped, Docker
+// asks outside DNS servers for plain "redis", which can take seconds.
+define('WP_REDIS_HOST', 'redis.inception');
+define('WP_REDIS_PORT', 6379);
+$redis = @fsockopen(WP_REDIS_HOST, WP_REDIS_PORT, $errno, $error, 0.5);
+if ($redis) {
+	fclose($redis);
+} else {
+	define('WP_REDIS_DISABLED', true);
+}
+
 if (!defined('ABSPATH')) {
 	define('ABSPATH', __DIR__ . '/');
 }
