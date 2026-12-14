@@ -31,6 +31,8 @@ Bonus services, which the site does not depend on:
 | `redis` | Keeps WordPress' object cache in memory, so pages need fewer database queries. |
 | `ftp` | FTP access (vsftpd) to the files of the site, from this machine only. |
 | `ui` | Static website without PHP: the slides of a talk, at <https://ptison.42.fr/talk/>. |
+| `adminer` | Database administration in the browser, at <https://ptison.42.fr/adminer>. |
+| `goaccess` | Live statistics of visits, made from the access log of NGINX, at <https://ptison.42.fr/stats/>. |
 
 ## Instructions
 
@@ -79,7 +81,10 @@ working on the project.
   database password from the Docker secret at run time.
 
 - **A bonus service never takes the site down.** Without `redis` WordPress works without
-  the cache, and NGINX looks up `ui` only when somebody asks for it.
+  the cache, and NGINX looks up the others only when somebody asks for them.
+- **Statistics stay here.** WordPress does not show who visits the site, which pages are
+  missing or whether somebody guesses passwords. GoAccess reads it from the log NGINX
+  writes anyway, so visitors are not reported to another company, as with Google Analytics.
 
 ### Virtual Machines vs Docker
 
@@ -111,8 +116,8 @@ its own ports, published on `127.0.0.1` only.
 A bind mount puts a given host path into a container; Docker does not manage it. A named
 volume is an object managed by Docker (`docker volume ls`, `inspect`, `rm`) that services
 refer to by name. The subject requires named volumes with data in `/home/ptison/data`, so
-`mariadb_data` and `wordpress_data` are named volumes of the `local` driver whose `device`
-option selects that directory.
+`mariadb_data`, `wordpress_data` and the bonus `stats_data` are named volumes of the `local`
+driver whose `device` option selects that directory.
 
 ## Resources
 
@@ -122,6 +127,8 @@ option selects that directory.
 - [PHP-FPM configuration](https://www.php.net/manual/en/install.fpm.configuration.php)
 - [WordPress: editing wp-config.php](https://developer.wordpress.org/advanced-administration/wordpress/wp-config/)
 - [Redis: key eviction](https://redis.io/docs/latest/develop/reference/eviction/), [Redis Object Cache plugin](https://wordpress.org/plugins/redis-cache/)
+- [Adminer](https://www.adminer.org/en/)
+- [GoAccess manual](https://goaccess.io/man), [NGINX as a WebSocket proxy](https://nginx.org/en/docs/http/websocket.html)
 - [vsftpd.conf manual](https://security.appspot.com/vsftpd/vsftpd_conf.html)
 - [cloud-init documentation](https://docs.cloud-init.io/)
 - [Alpine Linux releases](https://alpinelinux.org/releases/)

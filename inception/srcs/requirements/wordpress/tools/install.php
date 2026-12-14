@@ -23,6 +23,13 @@ if (!is_blog_installed()) {
 		'',
 		$passwords['WP_ADMIN_PASSWORD']
 	);
+
+	// Addresses like /hello-world/. WordPress turns them on only after it reaches
+	// its own site, and NGINX is not running yet. Without them every address that
+	// does not exist would show the home page instead of "404 not found".
+	$wp_rewrite->set_permalink_structure('/%postname%/');
+	$wp_rewrite->flush_rules(false);
+
 	echo "WordPress installed.\n";
 }
 

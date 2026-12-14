@@ -67,8 +67,11 @@ services:
         condition: service_healthy
     ports:
       - "443:443"
+    secrets:
+      - stats_login
     volumes:
       - wordpress_data:/var/www/html:ro
+      - stats_data:/srv/stats
     networks:
       inception:
         # WordPress calls its own URL (wp-cron); inside the network that is nginx.
@@ -113,6 +116,26 @@ services:
     networks:
       - inception
 
+  adminer:
+    build: requirements/bonus/adminer
+    image: adminer:inception
+    container_name: adminer
+    restart: unless-stopped
+    networks:
+      - inception
+
+  goaccess:
+    build: requirements/bonus/goaccess
+    image: goaccess:inception
+    container_name: goaccess
+    restart: unless-stopped
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME}
+    volumes:
+      - stats_data:/srv/stats
+    networks:
+      - inception
+
 networks:
   inception:
     name: inception
@@ -133,6 +156,14 @@ volumes:
       type: none
       o: bind
       device: ${DATA_PATH}/wordpress
+  # Bonus: access log of nginx and the report made from it.
+  stats_data:
+    name: stats_data
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${DATA_PATH}/stats
 
 secrets:
   db_password:
@@ -143,3 +174,5 @@ secrets:
     file: ../secrets/credentials.txt
   ftp_password:
     file: ../secrets/ftp_password.txt
+  stats_login:
+    file: ../secrets/stats_login.txt

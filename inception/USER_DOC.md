@@ -13,6 +13,8 @@ contains the `Makefile`.
 | `redis` | Makes the site faster by remembering data from the database. |
 | `ftp` | Gives access to the files of the site over FTP. |
 | `ui` | Serves the slides at <https://ptison.42.fr/talk/>. |
+| `adminer` | Shows and edits the database in the browser. |
+| `goaccess` | Shows live statistics of visits. |
 
 ## Start and stop
 
@@ -31,6 +33,8 @@ back too, unless you stopped them with `make down`; `make` is always safe to run
 - Site: <https://ptison.42.fr>
 - Administration panel: <https://ptison.42.fr/wp-admin>
 - Slides: <https://ptison.42.fr/talk/> (move with the arrow keys)
+- Database administration: <https://ptison.42.fr/adminer>
+- Statistics: <https://ptison.42.fr/stats/>
 
 The browser warns about the certificate because it is self-signed. Choose *Advanced* and
 continue.
@@ -40,6 +44,30 @@ If the address is not found, `/etc/hosts` is missing this line:
 ```
 127.0.0.1 ptison.42.fr
 ```
+
+## Look into the database
+
+Open <https://ptison.42.fr/adminer> and log in as `wpuser` with the password from
+`secrets/db_password.txt`. The server `mariadb` is already filled in; the database is
+`wordpress`. The `root` account is refused here on purpose: it works only inside the
+`mariadb` container.
+
+WordPress remembers data in the cache, so a change made here may not show on the site until
+you press *Settings → Redis → Flush Cache* in the administration panel.
+
+## See who visits the site
+
+Open <https://ptison.42.fr/stats/> and log in as `stats`. The password is the part after
+`{PLAIN}` in `secrets/stats_login.txt`:
+
+```sh
+cut -d} -f2 secrets/stats_login.txt
+```
+
+The numbers change by themselves while people use the site; the green dot on the left means
+that the page is connected. Try an address that does not exist, for example
+<https://ptison.42.fr/nothing-here/>, and look at the panel *Not Found URLs (404s)*. Visits
+to the statistics are not counted.
 
 ## Access the files over FTP
 
@@ -70,6 +98,7 @@ Passwords are generated on the first `make` and stored only on this machine, in 
 | Database user | `wpuser` | `secrets/db_password.txt` |
 | Database root | `root` | `secrets/db_root_password.txt` |
 | FTP | `ftpuser` | `secrets/ftp_password.txt` |
+| Statistics | `stats` | `secrets/stats_login.txt`, after `{PLAIN}` |
 
 User names are set in `srcs/.env`.
 
@@ -92,7 +121,7 @@ Never commit the content of `secrets/` or `srcs/.env` to git. Both are in `.giti
 make ps
 ```
 
-All six services must be `Up`, and `mariadb` and `wordpress` also `(healthy)`. Then open
+All eight services must be `Up`, and `mariadb` and `wordpress` also `(healthy)`. Then open
 the site in the browser.
 
 If something is wrong, `make logs` shows the messages of all services (leave with Ctrl+C).

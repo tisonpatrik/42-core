@@ -41,6 +41,7 @@ Install Docker with the Compose and Buildx plugins and `make`, and add
 | `secrets/db_password.txt`, `secrets/db_root_password.txt` | Random database passwords. |
 | `secrets/credentials.txt` | `WP_ADMIN_PASSWORD=` and `WP_USER_PASSWORD=`. |
 | `secrets/ftp_password.txt` | Random FTP password. |
+| `secrets/stats_login.txt` | `stats:{PLAIN}` and a random password, the format NGINX reads. |
 
 None of them is in git. An existing `srcs/.env` is never updated: after pulling a version
 that adds a variable, copy the new line from `srcs/.env.example`. To use your own passwords, write the files before the first `make`.
@@ -84,6 +85,12 @@ ignores the stop signal as PID 1, so Docker's small init process runs above it
   `wordpress` container, so both can work with the same files.
 - **ui** serves `srcs/requirements/bonus/ui/site/` with darkhttpd. NGINX forwards `/talk/`
   to it.
+- **adminer** is one PHP file executed by its own php-fpm. NGINX passes `/adminer/` to it.
+- **goaccess** shares the volume `stats_data` with NGINX: NGINX writes `access.log` there,
+  GoAccess writes `report.html`. NGINX serves only the report, behind a password, and passes
+  the WebSocket `/stats/ws` with live numbers to port 7890. The log is never shortened; to
+  start from zero, run `docker exec nginx truncate -s 0 /srv/stats/access.log` and
+  `docker restart goaccess`.
 
 ## Manage containers and volumes
 
@@ -121,8 +128,9 @@ openssl s_client -connect ptison.42.fr:443 -tls1_1 </dev/null   # refused
 |---|---|---|
 | `mariadb_data` | `/var/lib/mysql` | `/home/<login>/data/mariadb` |
 | `wordpress_data` | `/var/www/html` | `/home/<login>/data/wordpress` |
+| `stats_data` (bonus) | `/srv/stats` | `/home/<login>/data/stats` |
 
-Both are named volumes of the `local` driver; its `device` option points to the host
+All are named volumes of the `local` driver; its `device` option points to the host
 directory. The data therefore survives `make down`, `make clean`, a rebuild and a reboot.
 Even `docker volume rm` deletes only Docker's record and leaves the files. Only
 `make fclean` deletes them; it does so from a temporary container, because the files belong
